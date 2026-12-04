@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5b3927">
+<title>Campos Panadería · Punto de venta</title>
+<style>
+:root{--brown:#5b3927;--brown2:#79543d;--cream:#fbf7f0;--paper:#fff;--line:#eadfD2;--gold:#c69a53;--green:#26734d;--red:#a43c32;--muted:#786f67}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:#302820;font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--brown);color:white;padding:18px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:.3px}.sub{font-size:12px;opacity:.8;margin-top:3px}
+nav{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:10px;padding:11px 14px;font-weight:650;cursor:pointer;font-size:14px}
+nav button{background:#ffffff1c;color:white}nav button.active{background:#fff;color:var(--brown)}
+main{max-width:1200px;margin:20px auto;padding:0 14px 36px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 3px 14px #49321a0b}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(290px,.9fr);gap:16px}
+h2{font-size:19px;margin:0 0 13px;color:var(--brown)}h3{font-size:16px;margin:0 0 10px}
+.muted{color:var(--muted);font-size:13px}.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.product{border:1px solid var(--line);background:#fffdf9;border-radius:13px;padding:13px;text-align:left;min-height:94px;display:flex;flex-direction:column;justify-content:space-between;color:#302820}
+.product:active{transform:scale(.98)}.product strong{font-size:15px}.price{color:var(--brown2);font-weight:750;margin-top:8px}
+.cart-list{display:flex;flex-direction:column;gap:9px;max-height:340px;overflow:auto}
+.cart-item{display:grid;grid-template-columns:1fr auto;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+.qty{display:flex;align-items:center;gap:6px}.qty button{padding:5px 9px;background:#f2e9df;color:var(--brown)}
+.total{font-size:27px;font-weight:800;color:var(--brown);display:flex;justify-content:space-between;margin:14px 0}
+.payrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.payrow button{background:#f2e9df;color:var(--brown)}.payrow button.selected{background:var(--brown);color:white}
+.primary{background:var(--brown);color:white}.secondary{background:#f2e9df;color:var(--brown)}.danger{background:#f8e9e6;color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+input{width:100%;padding:11px 12px;border:1px solid #d9cbbb;border-radius:9px;font:inherit;background:white;color:#302820}
+label{display:block;font-size:13px;color:var(--muted);margin:9px 0 5px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formgrid .wide{grid-column:1/-1}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.search{max-width:320px}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650}
+.tablewrap{overflow-x:auto}.status{padding:3px 8px;border-radius:20px;background:#e8f3eb;color:var(--green);font-size:12px}
+.empty{text-align:center;color:var(--muted);padding:25px 8px}
+.notice{background:#fbf1df;border:1px solid #ecd9b7;padding:10px 12px;border-radius:10px;color:#6e512c;font-size:13px;margin-bottom:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#302820;color:white;padding:11px 16px;border-radius:10px;display:none;z-index:9}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.cart-panel{order:-1}.products{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:flex-start}.brand{font-size:22px}}
+@media print{
+ body{background:white}.no-print,header,main>*:not(#receiptArea),#receiptArea .no-print{display:none!important}
+ #receiptArea{display:block!important}.receipt{width:72mm;margin:0 auto;color:#000;font:12px monospace}
+ @page{size:80mm auto;margin:4mm}
+}
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+</head>
+<body>
+<header class="no-print">
+ <div><div class="brand">Campos Panadería</div><div class="sub">Punto de venta</div></div>
+ <nav>
+  <button class="active" data-tab="venta">Venta</button>
+  <button data-tab="historial">Historial</button>
+  <button data-tab="productos">Productos</button>
+ </nav>
+</header>
+<main class="no-print">
+<section id="tab-venta">
+ <div class="layout">
+  <div class="panel">
+   <div class="toolbar"><div><h2>Selecciona productos</h2><div class="muted">Toca un producto para agregarlo a la venta</div></div><input id="searchProducts" class="search" placeholder="Buscar producto…"></div>
+   <div id="productGrid" class="products"></div>
+  </div>
+  <div class="panel cart-panel">
+   <h2>Venta actual</h2>
+   <div id="cartList" class="cart-list"><div class="empty">Aún no agregas productos</div></div>
+   <div class="total"><span>Total</span><span id="cartTotal">$0.00</span></div>
+   <div class="muted">Forma de pago</div>
+   <div class="payrow"><button class="selected" data-pay="Efectivo">Efectivo</button><button data-pay="Transferencia">Transferencia</button></div>
+   <div class="actions"><button id="clearCart" class="secondary">Vaciar</button><button id="finishSale" class="primary">Cobrar venta</button></div>
+   <p class="muted">Al cobrar podrás elegir si deseas imprimir el ticket.</p>
+  </div>
+ </div>
+</section>
+<section id="tab-historial" class="hidden">
+ <div class="panel">
+  <div class="toolbar"><div><h2>Historial de ventas</h2><div class="muted">Consulta las ventas guardadas en este dispositivo</div></div><input id="historyDate" type="date" class="search"></div>
+  <div id="historySummary"></div><div class="tablewrap"><table><thead><tr><th>Fecha y hora</th><th>Productos</th><th>Pago</th><th>Total</th><th></th></tr></thead><tbody id="historyRows"></tbody></table></div>
+ </div>
+</section>
+<section id="tab-productos" class="hidden">
+ <div class="layout">
+  <div class="panel">
+   <h2>Agregar producto</h2>
+   <div class="formgrid">
+    <div class="wide"><label for="newName">Nombre del producto</label><input id="newName" placeholder="Ej. Concha de chocolate"></div>
+    <div><label for="newPrice">Precio ($)</label><input id="newPrice" type="number" min="0" step=".50" placeholder="0.00"></div>
+    <div style="display:flex;align-items:end"><button id="addProduct" class="primary" style="width:100%">Agregar</button></div>
+   </div>
+   <p class="muted">Puedes cambiar el precio o eliminar productos cuando lo necesites.</p>
+  </div>
+  <div class="panel"><h2>Respaldo de datos</h2><p class="muted">Tus productos e historial se guardan en este navegador. Puedes exportar una copia para conservarla.</p><div class="actions"><button id="exportData" class="secondary">Exportar respaldo</button><button id="importBtn" class="secondary">Importar respaldo</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
+ </div>
+ <div class="panel" style="margin-top:16px"><h2>Lista de productos</h2><div class="tablewrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Acciones</th></tr></thead><tbody id="manageRows"></tbody></table></div></div>
+</section>
+</main>
+<div id="receiptArea" class="hidden"></div>
+<footer class="no-print">Campos Panadería · Tus ventas se guardan localmente en este dispositivo</footer>
+<div id="toast"></div>
+<script>
+const DEFAULT_PRODUCTS = ["Conchas","Conchas mini","Bigotes","Roles","Cemas piloncillo","Mantecadas","Pay de manzana","Pay de piña","Cubiletes","Bisquets","Orejas","Rollitos de piña","Besos de nuez","Pan de muerto"];
+const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n)||0);
+const load=(k,f)=>{try{const x=JSON.parse(localStorage.getItem(k));return x??f}catch{return f}};
+let products=load('campos_products',DEFAULT_PRODUCTS.map((name,i)=>({id:i+1,name,price:0})));
+let sales=load('campos_sales',[]), cart=[], payment='Efectivo', lastSale=null;
+const save=()=>{localStorage.setItem('campos_products',JSON.stringify(products));localStorage.setItem('campos_sales',JSON.stringify(sales))};
+const el=id=>document.getElementById(id);
+function toast(msg){const t=el('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function switchTab(tab){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));el('tab-'+tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='historial')renderHistory();if(tab==='productos')renderManage()}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+function renderProducts(){const q=el('searchProducts').value.toLowerCase();const list=products.filter(p=>p.name.toLowerCase().includes(q));el('productGrid').innerHTML=list.length?list.map(p=>`<button class="product" data-id="${p.id}"><strong>${esc(p.name)}</strong><span class="price">${p.price>0?money(p.price):'Precio pendiente'}</span></button>`).join(''):'<div class="empty">No se encontraron productos</div>';el('productGrid').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>addToCart(Number(b.dataset.id)))}
+function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;if(!(p.price>0)){toast('Asigna un precio a este producto primero');switchTab('productos');return}const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({id,name:p.name,price:Number(p.price),qty:1});renderCart()}
+function renderCart(){el('cartList').innerHTML=cart.length?cart.map(i=>`<div class="cart-item"><div><strong>${esc(i.name)}</strong><div class="muted">${money(i.price)} c/u · ${money(i.price*i.qty)}</div></div><div class="qty"><button data-minus="${i.id}">−</button><b>${i.qty}</b><button data-plus="${i.id}">+</button></div></div>`).join(''):'<div class="empty">Aún no agregas productos</div>';el('cartTotal').textContent=money(cart.reduce((s,i)=>s+i.price*i.qty,0));el('cartList').querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>changeQty(+b.dataset.minus,-1));el('cartList').querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>changeQty(+b.dataset.plus,1))}
+function changeQty(id,d){const i=cart.find(x=>x.id===id);if(!i)return;i.qty+=d;if(i.qty<=0)cart=cart.filter(x=>x.id!==id);renderCart()}
+el('searchProducts').addEventListener('input',renderProducts);
+document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{payment=b.dataset.pay;document.querySelectorAll('[data-pay]').forEach(x=>x.classList.toggle('selected',x===b))});
+el('clearCart').onclick=()=>{cart=[];renderCart()};
+el('finishSale').onclick=()=>{if(!cart.length){toast('Agrega al menos un producto');return}const total=cart.reduce((s,i)=>s+i.price*i.qty,0);const sale={id:Date.now(),date:new Date().toISOString(),items:cart.map(x=>({...x})),payment,total};sales.unshift(sale);save();lastSale=sale;cart=[];renderCart();const doPrint=confirm('Venta registrada correctamente. ¿Deseas imprimir el ticket?');if(doPrint)printSale(sale);toast('Venta guardada')};
+function printSale(s){const d=new Date(s.date);el('receiptArea').innerHTML=`<div class="receipt"><center><b style="font-size:17px">CAMPOS PANADERÍA</b><br>El sabor que nos une<br>------------------------------<br>Ticket de venta<br>${d.toLocaleDateString('es-MX')} ${d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}</center><br>${s.items.map(i=>`${esc(i.name)}<br>${i.qty} x ${money(i.price)} <span style="float:right">${money(i.qty*i.price)}</span>`).join('<br><br>')}<br><br>------------------------------<br><b>TOTAL: <span style="float:right">${money(s.total)}</span></b><br>Pago: ${s.payment}<br><br><center>¡Gracias por tu compra!</center></div>`;el('receiptArea').classList.remove('hidden');window.print();setTimeout(()=>el('receiptArea').classList.add('hidden'),500)};
+function renderHistory(){const date=el('historyDate').value;const list=sales.filter(s=>!date||s.date.slice(0,10)===date);const total=list.reduce((a,s)=>a+s.total,0);el('historySummary').innerHTML=`<p><b>${list.length}</b> ventas · <b>${money(total)}</b> vendido</p>`;el('historyRows').innerHTML=list.length?list.map(s=>`<tr><td>${new Date(s.date).toLocaleString('es-MX')}</td><td>${s.items.map(i=>`${esc(i.name)} ×${i.qty}`).join(', ')}</td><td>${s.payment}</td><td><b>${money(s.total)}</b></td><td><button class="secondary" data-reprint="${s.id}">Ticket</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No hay ventas para esta fecha</td></tr>';el('historyRows').querySelectorAll('[data-reprint]').forEach(b=>b.onclick=()=>{const s=sales.find(x=>x.id===Number(b.dataset.reprint));if(s)printSale(s)})}
+el('historyDate').addEventListener('change',renderHistory);
+function renderManage(){el('manageRows').innerHTML=products.map(p=>`<tr><td>${esc(p.name)}</td><td><input aria-label="Precio de ${esc(p.name)}" type="number" min="0" step=".50" value="${Number(p.price)||''}" placeholder="Pendiente" data-price="${p.id}" style="max-width:120px"></td><td><button class="danger" data-delete="${p.id}">Eliminar</button></td></tr>`).join('')||'<tr><td colspan="3" class="empty">No hay productos</td></tr>';el('manageRows').querySelectorAll('[data-price]').forEach(i=>i.onchange=()=>{const p=products.find(x=>x.id===Number(i.dataset.price));if(p){p.price=Math.max(0,Number(i.value)||0);save();renderProducts();toast('Precio actualizado')}});el('manageRows').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const p=products.find(x=>x.id===Number(b.dataset.delete));if(p&&confirm(`¿Eliminar ${p.name}?`)){products=products.filter(x=>x.id!==p.id);cart=cart.filter(x=>x.id!==p.id);save();renderManage();renderProducts();renderCart()}})}
+el('addProduct').onclick=()=>{const name=el('newName').value.trim(),price=Number(el('newPrice').value);if(!name){toast('Escribe el nombre del producto');return}if(products.some(p=>p.name.toLowerCase()===name.toLowerCase())){toast('Ese producto ya existe');return}products.push({id:Date.now(),name,price:Math.max(0,price||0)});save();el('newName').value='';el('newPrice').value='';renderManage();renderProducts();toast('Producto agregado')};
+el('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({products,sales},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-campos-panaderia.json';a.click();URL.revokeObjectURL(a.href)};
+el('importBtn').onclick=()=>el('importFile').click();
+el('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.products)||!Array.isArray(data.sales))throw Error();if(confirm('Esto reemplazará los productos e historial actuales. ¿Continuar?')){products=data.products;sales=data.sales;save();renderManage();renderProducts();renderHistory();toast('Respaldo importado')}}catch{toast('Archivo de respaldo no válido')}e.target.value=''};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+renderProducts();renderCart();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(err => {
+      console.warn("No se pudo registrar el modo sin conexión:", err);
+    });
+  });
+}
+</script>
+</body></html>
